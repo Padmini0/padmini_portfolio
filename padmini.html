@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Padmini’s Portfolio </title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<style>
+html,body,#root{height:100%;margin:0}body{font:21px/1.2 VT323,monospace;background:#1b1d4d;color:#1b1d4d}
+.px{font-family:'Press Start 2P',monospace}
+.box{background:#fff7e0;border:4px solid #1b1d4d;box-shadow:4px 4px 0 #0006}
+.btn{font:10px/1.5 'Press Start 2P',monospace;background:#ffd23f;color:#1b1d4d;border:3px solid #1b1d4d;box-shadow:0 4px 0 #1b1d4d;padding:8px 10px;display:inline-block}
+.btn:active{transform:translateY(3px);box-shadow:none}.btn:focus-visible{outline:3px solid #ff5d8f}
+.pop{animation:pop .25s steps(4)}@keyframes pop{from{transform:scale(.6)}}
+.blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.3}}
+.pad{display:none;touch-action:none;user-select:none;-webkit-user-select:none}@media(pointer:coarse),(max-width:700px){.pad{display:flex}.keys{display:none}}
+@media(prefers-reduced-motion:reduce){.pop,.blink{animation:none}}
+</style>
+</head>
+<body><div id="root"></div>
+<script>
+/* ===== EDIT YOUR CONTENT HERE. Empty links show as "coming soon". ===== */
+const DATA={
+name:'Padmini',tagline:'Developer | Problem Solver | Tech Enthusiast',
+about:'Hi, I’m Padmini! A 2nd year student at JK Lakshmipat University. I love computer science: problem solving, the web and how smart systems work. I’m passionate about technology and AI, and about building projects that make a real difference.',
+skills:{Languages:'C, Python, JavaScript',Web:'HTML, CSS, React, Flask',Database:'SQL, MySQL',Tools:'Git, GitHub, VS Code',Core:'DSA, AI'},
+projects:[
+{name:'LifeLink',desc:'A blood donation networking system that connects donors with people in need.',tech:'Flask, Python, SQL, HTML, CSS',github:'https://github.com/Padmini0/Blood-Donation-Networking-System'},
+{name:'Jugaad Diagnostics',desc:'An AI-assisted healthcare support platform for rural communities. Features: [symptom guidance], [local language support]',tech:'[Python, AI/ML stack]',github:'https://github.com/Padmini0/jugaad2',demo:'https://jugaad2.vercel.app/'},
+{
+  name: 'JKLU Sugam',
+  desc: 'A campus accessibility platform designed to help students navigate campus facilities, identify accessibility barriers, and make the university environment more inclusive.',
+  tech: 'HTML, CSS, JavaScript, PostgreSQL',
+  github: 'https://github.com/Padmini0/campus-accessibility-tracker',
+  demo: 'https://jklu-sugam.vercel.app/'
+},],
+achievements:[['Hackathons','[Tata Innovation Challenge 2026, NIT Hackspark]'],['Academics','[9.282 CGPA, 10 Grade Point in Python and C Programming]'],],
+contact:{email:'psinghtanwar07@gmail.com',linkedin:'https://www.linkedin.com/in/padmini-singh-tanwar-ba03aa398/',github:'https://github.com/Padmini0'}
+};
+/* ===== GAME ===== */
+const h=React.createElement,{useState,useEffect,useRef}=React;
+const ZW=1500,GY=300,WORLDS=['About Me','Skills Kingdom','Projects Isles','Achievement Castle','Contact Zone'];
+function makeLevel(){
+ const L={solids:[],coins:[],items:[]},S=(x,y,w,hh,o)=>L.solids.push({x,y,w,h:hh||18,...o});
+ for(let z=0;z<5;z++){const x=z*ZW;
+  [[230,230],[1200,230]].forEach(([a,y])=>{S(x+a,y,128);for(let i=0;i<3;i++)L.coins.push({x:x+a+24+i*40,y:y-22})});
+  for(let i=0;i<5;i++)L.coins.push({x:x+520+i*130,y:GY-20});}
+ L.items.push({x:750,type:'about',label:'Read the signboard',auto:true});
+ Object.keys(DATA.skills).forEach((k,i)=>S(ZW+450+i*150,196,36,36,{skill:k}));
+ DATA.projects.forEach((p,i,a)=>{const x=2*ZW+450+i*Math.min(330,800/a.length);L.items.push({x,type:'project',i,label:'Explore '+p.name})});
+ DATA.achievements.forEach((a,i)=>L.items.push({x:3*ZW+430+i*170,type:'award',i,label:'View '+a[0]}));
+ L.items.push({x:4*ZW+800,type:'contact',label:'Talk to Pip the robot'});
+ return L;
+}
+const fresh=()=>({p:{x:80,y:GY-40,vx:0,vy:0,on:true,face:1},L:makeLevel(),coins:0,score:0,world:0,seen:new Set([0]),done:new Set(),fx:[],t:0});
+
+function draw(c,g,cv,touch){
+ const w=cv.clientWidth,H=cv.clientHeight,s=Math.min(H/360,w/420),lw=w/s,lh=H/s,d=devicePixelRatio||1;
+ if(cv.width!==Math.round(w*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(w*d);cv.height=Math.round(H*d)}
+ c.setTransform(s*d,0,0,s*d,0,0);
+ const cam=Math.max(0,Math.min(5*ZW-lw,g.p.x-lw/2)),dy=Math.max(0,lh-360-(touch?100/s:30));
+ const R=(x,y,a,b,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),a,b)};
+ const T=(t,x,y,n=9,col='#1b1d4d')=>{c.font=n+"px 'Press Start 2P'";c.textAlign='center';c.fillStyle=col;c.fillText(t,x,y)};
+ const z=g.world;
+ R(0,0,lw,lh,['#7ed3ff','#9db7ff','#66e0d0','#8d7ac7','#ffb38a'][z]);
+ c.translate(0,dy);
+ for(let i=0;i<12;i++){const x=((i*190-cam*.2+g.t*.15)%2280+2280)%2280-120,y=30+(i%3)*38;R(x,y,70,18,'#fff');R(x+14,y-10,36,10,'#fff')}
+ [[.35,'#70c9a0',150],[.6,'#46ad7c',90]].forEach(([f,col,hh],k)=>{for(let i=-1;i<30;i++){const x=i*300-cam*f+k*130;if(x<-300||x>lw)continue;for(let j=0;j<6;j++)R(x+j*22,GY-hh+j*hh/6,280-j*44,hh/6+1,col)}});
+ c.translate(-cam,0);
+ R(cam,GY,lw,lh,'#6b3f69');R(cam,GY,lw,10,'#4fd16b');
+ for(let x=Math.floor(cam/48)*48;x<cam+lw;x+=48){R(x+8,GY+24,18,4,'#f2a65a');R(x+22,GY+24,4,20,'#f2a65a')}
+ WORLDS.forEach((n,i)=>{const x=i*ZW+150;R(x-3,GY-70,6,70,'#704214');R(x-95,GY-118,190,50,'#fff7e0');T('WORLD '+(i+1),x,GY-99);T(n,x,GY-80,8)});
+ [3,4].forEach(i=>{const x=i*ZW+1030;R(x,GY-130,150,130,'#b8b5d6');[0,110].forEach(o=>{R(x+o-5,GY-180,50,180,'#9793bd');R(x+o,GY-200,40,20,'#e8486b');R(x+o+10,GY-214,20,14,'#e8486b')});R(x+55,GY-55,40,55,'#3b2b55')});
+ g.L.solids.forEach(b=>{
+  if(b.skill){const used=g.done.has(b.skill),y=b.y-(b.bump>0?b.bump--:0);R(b.x,y,36,36,'#1b1d4d');R(b.x+3,y+3,30,30,used?'#8a8fa8':'#2ee6c5');T(used?'✓':'</>',b.x+18,y+23);
+   if(used){const n=DATA.skills[b.skill].split(', ');T(b.skill,b.x+18,y-12-n.length*17,8);n.forEach((v,i)=>{const yy=y-10-(n.length-1-i)*17;R(b.x-40,yy-9,116,14,'#fff7e0');T(v==='Machine Learning'?'ML':v.slice(0,16),b.x+18,yy+2,7)})}}
+  else{R(b.x,b.y,b.w,b.h,'#d9822b');R(b.x,b.y,b.w,5,'#ffe08a')}});
+ g.L.coins.forEach(k=>{if(k.got)return;const a=Math.max(3,Math.abs(Math.cos(g.t/12+k.x))*14);R(k.x-a/2,k.y-8,a,16,'#ffd23f');R(k.x-1,k.y-5,2,10,'#b36b00')});
+ g.L.items.forEach(o=>{const x=o.x,b=Math.sin(g.t/20+x)*4;
+  if(o.type==='about'){R(x-3,GY-40,6,40,'#704214');R(x-28,GY-70,56,34,'#d9a066');T('!',x,GY-47,16)}
+  if(o.type==='project'){R(x-55,GY-16,110,16,'#f2a65a');R(x-34,GY-86+b,68,48,'#1b1d4d');R(x-29,GY-81+b,58,38,['#ff5d8f','#2ee6c5','#ffd23f'][o.i%3]);T('</>',x,GY-57+b);T(DATA.projects[o.i].name,x,GY-100-(o.i%2)*16,8)}
+  if(o.type==='award'){R(x-22,GY-24,44,24,'#77739c');const y=GY-70+b,col=g.done.has('a'+o.i)?'#ffd23f':'#fff';R(x-15,y,30,18,col);R(x-21,y+3,42,6,col);R(x-4,y+18,8,10,col);R(x-12,y+28,24,6,col);T(DATA.achievements[o.i][0],x,y-10-(o.i%2)*16,7)}
+  if(o.type==='contact'){const y=GY-52+b/2;R(x-16,y,32,26,'#dfe7ff');R(x-11,y+6,22,12,'#1b1d4d');R(x-7,y+10,4,4,'#2ee6c5');R(x+4,y+10,4,4,'#2ee6c5');R(x-12,y+28,24,20,'#ff5d8f');R(x-1,y-10,2,10,'#1b1d4d');R(x-4,y-14,8,6,'#ffd23f');T('Pip',x,y-22,8)}});
+ for(let i=0;i<10;i++){const x=i*750+640,y=110+Math.sin(g.t/30+i)*12;R(x-3,y-9,6,18,'#fff27a');R(x-9,y-3,18,6,'#fff27a')}
+ g.fx=g.fx.filter(f=>f.life-->0);g.fx.forEach(f=>T(f.text,f.x,f.y-=.8,9,'#fff'));
+ const p=g.p,x=p.x,y=p.y,f=p.face,step=p.on&&p.vx?Math.floor(g.t/6)%2*4:0;
+ R(x-11,y,22,8,'#4a2545');R(x-11-f*5,y+5,8,18,'#4a2545');R(x-9,y+6,18,12,'#f1b98f');R(x+f*3,y+10,3,4,'#1b1d4d');
+ R(x-11,y+18,22,13,'#00a896');R(x-3,y+19,6,6,'#fff');R(x-9,y+31,7,9-step,'#33356e');R(x+2,y+31,7,5+step,'#33356e');
+}
+
+function physics(g,keys,emit){
+ const p=g.p;g.t++;
+ p.vx=(keys.right?3.6:0)-(keys.left?3.6:0);if(p.vx)p.face=Math.sign(p.vx);
+ if(keys.jump&&p.on){p.vy=-10.5;p.on=false;emit('jump')}
+ p.vy=Math.min(p.vy+.5,10);
+ const hit=b=>p.x+11>b.x&&p.x-11<b.x+b.w&&p.y+40>b.y&&p.y<b.y+b.h;
+ p.x=Math.max(14,Math.min(5*ZW-14,p.x+p.vx));
+ g.L.solids.forEach(b=>{if(hit(b))p.x=p.vx>0?b.x-11:b.x+b.w+11});
+ p.y+=p.vy;p.on=false;
+ g.L.solids.forEach(b=>{if(!hit(b))return;
+  if(p.vy>0){p.y=b.y-40;p.on=true}else{p.y=b.y+b.h;b.bump=8;if(b.skill&&!g.done.has(b.skill)){g.done.add(b.skill);g.score+=200;g.fx.push({x:p.x+40,y:p.y+30,life:60,text:'+200'});emit('power')}}
+  p.vy=0});
+ if(p.y+40>=GY){p.y=GY-40;p.vy=0;p.on=true}
+ g.L.coins.forEach(k=>{if(!k.got&&Math.abs(k.x-p.x)<18&&k.y>p.y-10&&k.y<p.y+48){k.got=true;g.coins++;g.score+=100;emit('coin')}});
+ const z=Math.floor(p.x/ZW);
+ if(z!==g.world){if(!g.seen.has(z))emit('level',z);g.world=z;g.seen.add(z);emit('sync')}
+}
+
+/* ===== SOUND (original chiptune) ===== */
+let ac,timer,n=0;
+function tone(f,d,v=.04,type='square'){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(v,ac.currentTime);a.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(a).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+function music(on){clearInterval(timer);if(!on){ac&&ac.close();ac=null;return}ac=new AudioContext();const m=[392,0,523,440,587,0,523,349,440,0,392,330,294,392,440,0];timer=setInterval(()=>{const f=m[n++%16];f&&tone(f,.16,.025);n%4===1&&tone([131,147,175,98][(n>>2)%4],.5,.06,'triangle')},180)}
+
+/* ===== UI COMPONENTS ===== */
+const Btn=(label,onClick,extra='')=>h('button',{className:'btn '+extra,onClick:e=>{e.currentTarget.blur();onClick()}},label);
+const Link=(label,url)=>url?h('a',{className:'btn',href:url,target:'_blank',rel:'noopener noreferrer'},label):h('span',{className:'btn opacity-50'},label+': coming soon');
+function Typed({text}){const [i,set]=useState(0);useEffect(()=>{const t=setInterval(()=>set(v=>v+2),25);return()=>clearInterval(t)},[]);return h('p',{onClick:()=>set(text.length)},text.slice(0,i))}
+const Project=({p})=>h('div',{className:'space-y-3'},h('h3',{className:'px text-sm'},p.name),h('p',null,p.desc),h('p',null,'Built with: '+p.tech),h('div',{className:'flex flex-wrap gap-3'},Link('GitHub',p.github),Link('Live demo',p.demo)));
+const Contact=()=>{const c=DATA.contact;return h('div',{className:'space-y-3'},h('p',null,'Email: '+(c.email||'[add your email]')),h('div',{className:'flex flex-wrap gap-3'},Link('Email me',c.email&&'mailto:'+c.email),Link('LinkedIn',c.linkedin),Link('GitHub',c.github),Link('More',c.other)),h('p',{className:'box p-3'},'“Thanks for playing! Let’s build something amazing together.”'))};
+const Skills=()=>Object.entries(DATA.skills).map(([k,v])=>h('p',{key:k},h('b',null,k+': '),v));
+const Award=({a})=>h('p',null,'🏆 ',h('b',null,a[0]+': '),a[1]);
+function Classic({back}){const sec=(t,c)=>h('section',{className:'box p-4 space-y-3'},h('h2',{className:'px text-sm'},t),c);
+ return h('main',{className:'h-full overflow-auto p-4'},h('div',{className:'max-w-2xl mx-auto space-y-5'},Btn('Back to game',back),sec(DATA.name,h('p',null,DATA.tagline)),sec('About me',h('p',null,DATA.about)),sec('Skills',h(Skills)),sec('Projects',DATA.projects.map(p=>h(Project,{key:p.name,p}))),sec('Achievements',DATA.achievements.map(a=>h(Award,{key:a[0],a}))),sec('Contact',h(Contact))))}
+
+function App(){
+ const cv=useRef(),g=useRef(fresh()),keys=useRef({}),ui=useRef({});
+ const [started,setStarted]=useState(false),[panel,setPanel]=useState(null),[classic,setClassic]=useState(false),[sound,setSound]=useState(false),[near,setNear]=useState(null),[banner,setBanner]=useState(''),[,setTick]=useState(0);
+ const sync=()=>setTick(v=>v+1),open=o=>{keys.current={};setPanel(o)};
+ const interact=o=>{if(o.type==='award'&&!g.current.done.has('a'+o.i)){g.current.done.add('a'+o.i);g.current.score+=500;tone(880,.3)}open(o)};
+ ui.current={started,panel,near,classic};
+ useEffect(()=>{let raf,last=performance.now(),acc=0;
+  const emit=(e,z)=>{if(e==='jump')return tone(260,.12);if(e==='coin')tone(988,.15);if(e==='power')tone(660,.35);if(e==='level'){setBanner('World '+z+' complete! ★');tone(784,.6);setTimeout(()=>setBanner(''),2000)}sync()};
+  const loop=now=>{raf=requestAnimationFrame(loop);const u=ui.current,G=g.current;acc+=Math.min(now-last,100);last=now;
+   while(acc>16.6){acc-=16.6;if(u.started&&!u.panel)physics(G,keys.current,emit);else if(!u.started)G.t++}
+   if(!cv.current)return;draw(cv.current.getContext('2d'),G,cv.current,matchMedia('(pointer:coarse),(max-width:700px)').matches);
+   if(u.started){const o=G.L.items.find(o=>Math.abs(o.x-G.p.x)<50)||null;if(o!==u.near){u.near=o;setNear(o);if(o&&o.auto&&!G.done.has(o.type)){G.done.add(o.type);u.panel=o;open(o)}}}};
+  raf=requestAnimationFrame(loop);
+  const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',' ':'jump',w:'jump'};
+  const key=down=>e=>{const u=ui.current,k=e.key.length>1?e.key:e.key.toLowerCase();if(!u.started||u.classic)return;
+   if(down&&(k==='Escape'||k==='p')){keys.current={};setPanel(v=>v?null:{type:'pause'});return}
+   if(u.panel)return;if(map[k]){e.preventDefault();keys.current[map[k]]=down}if(down&&k==='e'&&u.near)interact(u.near)};
+  const kd=key(true),ku=key(false),blur=()=>keys.current={};
+  addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('blur',blur);
+  return()=>{cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',blur);music(false)}},[]);
+ const G=g.current;
+ if(classic)return h(Classic,{back:()=>setClassic(false)});
+ const jumpTo=i=>{Object.assign(G.p,{x:i*ZW+150,y:GY-40,vx:0,vy:0,on:true});G.world=i;G.seen.add(i);setStarted(true);setPanel(null);sync()};
+ const restart=()=>{g.current=fresh();keys.current={};setPanel(null);setNear(null);setStarted(false)};
+ const skip=()=>{keys.current={};setClassic(true)};
+ const toggle=()=>{music(!sound);setSound(!sound)};
+ const hold=(label,k)=>h('button',{className:'btn !text-lg !px-5 !py-4','aria-label':k,onPointerDown:e=>{e.currentTarget.setPointerCapture(e.pointerId);keys.current[k]=true},onPointerUp:()=>keys.current[k]=false,onPointerCancel:()=>keys.current[k]=false,onContextMenu:e=>e.preventDefault()},label);
+ const body=o=>({about:()=>[ 'About me',h(Typed,{text:DATA.about})],project:()=>['Project island',h(Project,{p:DATA.projects[o.i]})],award:()=>['Trophy unlocked',h(Award,{a:DATA.achievements[o.i]})],contact:()=>['Contact zone',h(Contact)],
+  pause:()=>['Paused',h('div',{className:'flex flex-wrap gap-3'},Btn('Restart game',restart),Btn('World map',()=>setPanel({type:'map'})),Btn('Traditional portfolio',skip))],
+  map:()=>['World map',h('div',{className:'flex flex-col gap-3'},WORLDS.map((n,i)=>h(React.Fragment,{key:n},Btn((G.seen.has(i)?'★ ':'☆ ')+(i+1)+'. '+n,()=>jumpTo(i)))))]})[o.type]();
+ const b=panel&&body(panel);
+ return h('div',{className:'relative h-full overflow-hidden'},
+  h('canvas',{ref:cv,className:'w-full h-full block','aria-label':'Platformer game. A traditional portfolio view is also available.'}),
+  started&&h('header',{className:'absolute top-0 inset-x-0 p-2 space-y-2',style:{paddingTop:'calc(8px + env(safe-area-inset-top))'}},
+   h('div',{className:'flex justify-between gap-2 px text-[9px] leading-4'},h('div',{className:'box p-2'},DATA.name,h('br'),'World '+(G.world+1)+': '+WORLDS[G.world]),h('div',{className:'box p-2 text-right'},'Coins '+G.coins+'/'+G.L.coins.length,h('br'),'Score '+G.score)),
+   h('div',{className:'flex flex-wrap justify-center gap-2'},Btn('Pause',()=>open({type:'pause'})),Btn('Map '+G.seen.size+'/5',()=>open({type:'map'})),Btn(sound?'Mute':'Unmute',toggle),Btn('Skip game',skip))),
+  !started&&h('div',{className:'absolute inset-0 overflow-auto flex flex-col items-center gap-4 p-4 pt-8 text-center'},
+   h('h1',{className:'px text-2xl md:text-4xl text-white leading-relaxed',style:{textShadow:'4px 4px 0 #1b1d4d'}},'HEY, I’M '+DATA.name.toUpperCase()+' !'),
+   h('p',{className:'box px-3 py-1'},DATA.tagline),h('p',{className:'box px-3 py-1'},'“Welcome to my world! Ready to explore?”'),
+   Btn(h('span',{className:'blink'},'PRESS START'),()=>setStarted(true),'!text-base'),
+   h('div',{className:'flex flex-wrap justify-center gap-3'},Btn(sound?'Music: on':'Music: off',toggle),Btn('Skip game: view traditional portfolio',skip))),
+  banner&&h('div',{className:'pop box px text-xs absolute top-32 left-1/2 -translate-x-1/2 p-4 text-center',role:'status'},banner),
+  started&&near&&!panel&&h('div',{className:'absolute inset-x-0 bottom-28 flex justify-center'},Btn('Press E to explore: '+near.label,()=>interact(near))),
+  started&&h('p',{className:'keys absolute bottom-1 inset-x-0 text-center text-white'},'Move: A/D or ←/→ · Jump: Space or ↑ (hit </> crates from below) · Explore: E · Pause: Esc'),
+  started&&!panel&&h('div',{className:'pad absolute bottom-0 inset-x-0 justify-between p-4',style:{paddingBottom:'calc(16px + env(safe-area-inset-bottom))'}},h('div',{className:'flex gap-3'},hold('◀','left'),hold('▶','right')),hold('▲','jump')),
+  b&&h('div',{className:'absolute inset-0 bg-black/50 flex items-center justify-center p-4',role:'dialog','aria-modal':true},
+   h('div',{key:b[0],className:'box pop w-full max-w-lg max-h-full overflow-auto p-5 space-y-4'},h('h2',{className:'px text-sm'},b[0]),b[1],Btn(panel.type==='pause'?'Resume':'Close',()=>setPanel(null)))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
